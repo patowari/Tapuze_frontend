@@ -1,11 +1,16 @@
-const { getDefaultConfig } = require('@expo/metro-config');
+const { getDefaultConfig } = require('expo/metro-config');
 
-const defaultConfig = getDefaultConfig(__dirname);
+const config = getDefaultConfig(__dirname);
 
-// Add cjs support
-defaultConfig.resolver.sourceExts.push('cjs');
+// Fix for Node.js compatibility
+config.resolver.unstable_enablePackageExports = false;
+config.resolver.sourceExts.push('cjs');
 
-// Disable package exports for compatibility
-defaultConfig.resolver.unstable_enablePackageExports = false;
+// Add resolver fields for better compatibility
+config.resolver.resolverMainFields = ['react-native', 'browser', 'main'];
+config.resolver.platforms = ['ios', 'android', 'native', 'web'];
 
-module.exports = defaultConfig;
+// Disable symlinks to avoid module resolution issues
+config.resolver.unstable_enableSymlinks = false;
+
+module.exports = config;

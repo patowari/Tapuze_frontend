@@ -4,7 +4,6 @@ import { WebView } from 'react-native-webview'; // Using WebView for PDF display
 
 const EvaluationScreen = ({ navigation, route }) => {
   const { submission, assignment, classroom, userRole } = route.params || {};
-  
   // Mock data matching the interface in the image
   const mockEvaluation = {
     overall_score: 93,
@@ -20,7 +19,7 @@ const EvaluationScreen = ({ navigation, route }) => {
         teacher_recommendations: 'Excellent work on identifying all outcomes. The student has a comprehensive understanding of fundamental concepts, including sample space and calculating',
         errors: [],
         hints: [],
-        expanded: false
+        expanded: true // Default expanded
       },
       {
         id: 2,
@@ -40,7 +39,7 @@ const EvaluationScreen = ({ navigation, route }) => {
           }
         ],
         hints: [],
-        expanded: false
+        expanded: true // Default expanded
       },
       {
         id: 3,
@@ -52,7 +51,7 @@ const EvaluationScreen = ({ navigation, route }) => {
         teacher_recommendations: 'The student shows remarkable skills in setting up and solving equations from word problems, and a solid understanding of',
         errors: [],
         hints: [],
-        expanded: false
+        expanded: true // Default expanded
       },
       {
         id: 4,
@@ -64,7 +63,7 @@ const EvaluationScreen = ({ navigation, route }) => {
         teacher_recommendations: '',
         errors: [],
         hints: [],
-        expanded: false
+        expanded: true // Default expanded
       },
       {
         id: 5,
@@ -76,7 +75,7 @@ const EvaluationScreen = ({ navigation, route }) => {
         teacher_recommendations: '',
         errors: [],
         hints: [],
-        expanded: false
+        expanded: true // Default expanded
       },
       {
         id: 6,
@@ -88,7 +87,7 @@ const EvaluationScreen = ({ navigation, route }) => {
         teacher_recommendations: 'The student excels at translating real-world scenarios into mathematical problems, performing calculations, and creating',
         errors: [],
         hints: [],
-        expanded: false
+        expanded: true // Default expanded
       }
     ]
   };
@@ -120,7 +119,7 @@ const EvaluationScreen = ({ navigation, route }) => {
       // If it's a local file path
       return { uri: `file://${submission.fileUri}` };
     }
-    
+
     // Fallback to mock data
     return { uri: mockSubmission.fileUri };
   };
@@ -136,15 +135,12 @@ const EvaluationScreen = ({ navigation, route }) => {
   const [tempOverallGrade, setTempOverallGrade] = useState('');
   const [editingQuestionGrade, setEditingQuestionGrade] = useState(null);
   const [tempQuestionGrade, setTempQuestionGrade] = useState('');
-  
+
   const isTeacher = userRole === 'Teacher' || true; // Always show as teacher for demo
 
   // Language support
   const translations = {
     en: {
-      aiMathGrader: '🤖 AI Math Grader',
-      loggedInAs: 'Logged in as: Teacher',
-      logout: 'Logout',
       backToClassroom: '← Back to Classroom',
       betaTitle: 'ℹ️ Beta Version: Scoring Assistant',
       betaText: 'This is a scoring assistant, not an auto-grader. The AI provides suggestions for mistakes and scores, but the final grade must be determined by the teacher.',
@@ -180,9 +176,6 @@ const EvaluationScreen = ({ navigation, route }) => {
       grade: 'Grade'
     },
     he: {
-      aiMathGrader: '🤖 מערכת בדיקה חכמה למתמטיקה',
-      loggedInAs: 'מחובר כ: מורה',
-      logout: 'התנתק',
       backToClassroom: '← חזור לכיתה',
       betaTitle: 'ℹ️ גרסת ביטא: עוזר ציונים',
       betaText: 'זהו עוזר ציונים, לא בדיקה אוטומטית. הבינה המלאכותית מספקת הצעות לטעויות וציונים, אך הציון הסופי חייב להיקבע על ידי המורה.',
@@ -226,7 +219,7 @@ const EvaluationScreen = ({ navigation, route }) => {
     const onChange = (result) => {
       setScreenData(result.window);
     };
-    
+
     const subscription = Dimensions.addEventListener('change', onChange);
     return () => subscription?.remove();
   }, []);
@@ -239,7 +232,7 @@ const EvaluationScreen = ({ navigation, route }) => {
     console.log('PDF Loading Error:', error);
     setPdfError(true);
     Alert.alert(
-      'PDF Loading Error', 
+      'PDF Loading Error',
       'Unable to load the PDF file. Please check your internet connection or contact support.',
       [
         { text: 'OK', onPress: () => setPdfError(false) },
@@ -262,7 +255,7 @@ const EvaluationScreen = ({ navigation, route }) => {
     setEvaluation(prev => ({
       ...prev,
       problem_breakdown: prev.problem_breakdown.map(problem =>
-        problem.id === problemId 
+        problem.id === problemId
           ? { ...problem, expanded: !problem.expanded }
           : problem
       )
@@ -274,7 +267,7 @@ const EvaluationScreen = ({ navigation, route }) => {
     setEvaluation(prev => ({
       ...prev,
       problem_breakdown: prev.problem_breakdown.map(problem =>
-        problem.id === problemId 
+        problem.id === problemId
           ? { ...problem, [field]: value }
           : problem
       )
@@ -290,11 +283,11 @@ const EvaluationScreen = ({ navigation, route }) => {
       hint: 'New hint for student',
       points_deducted: 1
     };
-    
+
     setEvaluation(prev => ({
       ...prev,
       problem_breakdown: prev.problem_breakdown.map(problem =>
-        problem.id === problemId 
+        problem.id === problemId
           ? { ...problem, errors: [...problem.errors, newError] }
           : problem
       )
@@ -306,15 +299,15 @@ const EvaluationScreen = ({ navigation, route }) => {
     setEvaluation(prev => ({
       ...prev,
       problem_breakdown: prev.problem_breakdown.map(problem =>
-        problem.id === problemId 
+        problem.id === problemId
           ? {
-              ...problem,
-              errors: problem.errors.map(error =>
-                error.id === errorId 
-                  ? { ...error, [field]: value }
-                  : error
-              )
-            }
+            ...problem,
+            errors: problem.errors.map(error =>
+              error.id === errorId
+                ? { ...error, [field]: value }
+                : error
+            )
+          }
           : problem
       )
     }));
@@ -325,7 +318,7 @@ const EvaluationScreen = ({ navigation, route }) => {
     setEvaluation(prev => ({
       ...prev,
       problem_breakdown: prev.problem_breakdown.map(problem =>
-        problem.id === problemId 
+        problem.id === problemId
           ? { ...problem, errors: problem.errors.filter(error => error.id !== errorId) }
           : problem
       )
@@ -388,7 +381,7 @@ const EvaluationScreen = ({ navigation, route }) => {
         setEvaluation(prev => ({
           ...prev,
           problem_breakdown: prev.problem_breakdown.map(problem =>
-            problem.id === editingQuestionGrade 
+            problem.id === editingQuestionGrade
               ? { ...problem, score: earned, max_score: possible }
               : problem
           )
@@ -416,10 +409,12 @@ const EvaluationScreen = ({ navigation, route }) => {
       'Are you sure you want to submit this evaluation to the student? They will only see student feedback, errors, and hints - not teacher recommendations.',
       [
         { text: 'Cancel', style: 'cancel' },
-        { text: 'Submit', onPress: () => {
-          Alert.alert('Success', 'Evaluation submitted to student successfully!');
-          navigation.goBack();
-        }}
+        {
+          text: 'Submit', onPress: () => {
+            Alert.alert('Success', 'Evaluation submitted to student successfully!');
+            navigation.goBack();
+          }
+        }
       ]
     );
   };
@@ -439,14 +434,9 @@ const EvaluationScreen = ({ navigation, route }) => {
 
       <ScrollView style={styles.scrollView}>
         <View style={styles.content}>
-          {/* Back Button */}
-          <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-            <Text style={styles.backButtonText}>{t.backToClassroom}</Text>
-          </TouchableOpacity>
-          
           {/* Assignment Title */}
           <Text style={styles.assignmentTitle}>{mockAssignment.title}</Text>
-          
+
           {/* Beta Banner */}
           <View style={styles.betaBanner}>
             <Text style={styles.betaTitle}>{t.betaTitle}</Text>
@@ -467,32 +457,32 @@ const EvaluationScreen = ({ navigation, route }) => {
                   <Text style={styles.pdfMeta}>{t.size}: {mockSubmission.fileSize}</Text>
                   <Text style={styles.pdfMeta}>{t.submitted}: {mockSubmission.submittedAt}</Text>
                 </View>
-                <TouchableOpacity 
+                <TouchableOpacity
                   style={styles.downloadButton}
                   onPress={downloadPdf}
                 >
                   <Text style={styles.downloadButtonText}>{t.downloadPdf}</Text>
                 </TouchableOpacity>
               </View>
-              
+
               {/* PDF Viewer Container */}
               <View style={[styles.pdfContainer, isLargeScreen && styles.pdfContainerLarge]}>
                 {mockSubmission.fileUri && !pdfError ? (
                   <View style={styles.pdfPreviewContainer}>
                     <View style={styles.pdfHeader}>
                       <Text style={styles.pdfHeaderText}>{t.pdfDocumentPreview}</Text>
-                      <TouchableOpacity 
+                      <TouchableOpacity
                         style={styles.fullscreenButton}
                         onPress={() => Linking.openURL(mockSubmission.fileUri)}
                       >
                         <Text style={styles.fullscreenButtonText}>{t.fullscreen}</Text>
                       </TouchableOpacity>
                     </View>
-                    
+
                     {/* WebView for PDF (fallback to Google Docs viewer) */}
                     <WebView
-                      source={{ 
-                        uri: `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(mockSubmission.fileUri)}` 
+                      source={{
+                        uri: `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(mockSubmission.fileUri)}`
                       }}
                       style={styles.webviewStyle}
                       onLoad={() => {
@@ -532,7 +522,7 @@ const EvaluationScreen = ({ navigation, route }) => {
                     )}
                     <View style={styles.actionButtons}>
                       {pdfError && (
-                        <TouchableOpacity 
+                        <TouchableOpacity
                           style={styles.retryButton}
                           onPress={() => {
                             setPdfError(false);
@@ -542,7 +532,7 @@ const EvaluationScreen = ({ navigation, route }) => {
                         </TouchableOpacity>
                       )}
                       {mockSubmission.fileUri && (
-                        <TouchableOpacity 
+                        <TouchableOpacity
                           style={styles.openExternalButton}
                           onPress={() => Linking.openURL(mockSubmission.fileUri)}
                         >
@@ -575,7 +565,7 @@ const EvaluationScreen = ({ navigation, route }) => {
 
               {/* Evaluation & Grading Section */}
               <Text style={styles.evaluationTitle}>{t.evaluationGrading}</Text>
-              
+
               {/* Overall Score with Edit Capability */}
               <View style={styles.overallGradeSection}>
                 <Text style={styles.overallGradeLabel}>{t.overallGrade}</Text>
@@ -583,7 +573,7 @@ const EvaluationScreen = ({ navigation, route }) => {
                   <Text style={styles.scoreNumber}>{calculateTotalScore().earned}</Text>
                   <Text style={styles.scoreTotal}>/ {calculateTotalScore().possible}</Text>
                 </View>
-                
+
                 {/* Teacher can edit overall grade */}
                 {isTeacher && (
                   <View style={styles.gradeEditContainer}>
@@ -611,15 +601,15 @@ const EvaluationScreen = ({ navigation, route }) => {
                   </View>
                 )}
               </View>
-              
+
               {/* Score Breakdown */}
               <Text style={styles.breakdownTitle}>{t.scoreBreakdown}</Text>
-              
+
               {/* Problems List */}
               {evaluation.problem_breakdown.map((problem, index) => (
                 <View key={problem.id} style={styles.problemContainer}>
                   {/* Problem Header */}
-                  <TouchableOpacity 
+                  <TouchableOpacity
                     style={styles.problemHeader}
                     onPress={() => toggleProblem(problem.id)}
                   >
@@ -651,7 +641,7 @@ const EvaluationScreen = ({ navigation, route }) => {
                         <View style={styles.gradeDisplay}>
                           <Text style={styles.problemScore}>{problem.score} / {problem.max_score}</Text>
                           {isTeacher && (
-                            <TouchableOpacity 
+                            <TouchableOpacity
                               style={styles.editGradeButton}
                               onPress={() => handleEditQuestionGrade(problem.id)}
                             >
@@ -661,43 +651,53 @@ const EvaluationScreen = ({ navigation, route }) => {
                         </View>
                       )}
                       <Text style={styles.expandIcon}>{problem.expanded ? '⌄' : '⌃'}</Text>
-                    </View>
-                  </TouchableOpacity>
+                    </View>                  </TouchableOpacity>
 
-                  {/* Expanded Content */}
+                  {/* Problem Content - Only show when expanded */}
                   {problem.expanded && (
                     <View style={styles.problemContent}>
-                      {/* Student Feedback Section */}
+                      {/* Teacher Recommendation Section with Edit Button */}
                       <View style={styles.feedbackSection}>
-                        <Text style={styles.sectionTitle}>{t.studentFeedback}</Text>
+                        <View style={styles.sectionHeader}>
+                          <Text style={styles.sectionTitle}>
+                            {isTeacher ? t.teacherRecommendations : t.studentFeedback}
+                          </Text>
+                          {isTeacher && (
+                            <TouchableOpacity
+                              style={styles.editSectionButton}
+                              onPress={() => updateProblem(problem.id, 'editing', !problem.editing)}
+                            >
+                              <Text style={styles.editSectionButtonText}>
+                                {problem.editing ? 'Save' : '✏️ Edit'}
+                              </Text>
+                            </TouchableOpacity>
+                          )}
+                        </View>
+
                         {isTeacher ? (
-                          <TextInput
-                            style={styles.feedbackInput}
-                            value={problem.student_feedback}
-                            onChangeText={(text) => updateProblem(problem.id, 'student_feedback', text)}
-                            placeholder={t.enterFeedbackForStudent}
-                            placeholderTextColor="#9ca3af"
-                            multiline
-                          />
+                          problem.editing ? (
+                            <TextInput
+                              style={styles.feedbackInput}
+                              value={problem.teacher_recommendations || problem.student_feedback}
+                              onChangeText={(text) => {
+                                updateProblem(problem.id, 'teacher_recommendations', text);
+                                updateProblem(problem.id, 'student_feedback', text);
+                              }}
+                              placeholder={t.enterFeedbackForStudent}
+                              placeholderTextColor="#9ca3af"
+                              multiline
+                            />
+                          ) : (
+                            <Text style={styles.feedbackText}>
+                              {problem.teacher_recommendations || problem.student_feedback}
+                            </Text>
+                          )
                         ) : (
-                          <Text style={styles.feedbackText}>{problem.student_feedback}</Text>
+                          <Text style={styles.feedbackText}>
+                            {problem.student_feedback}
+                          </Text>
                         )}
                       </View>
-
-                      {/* Teacher Recommendations Section (Teacher Only) */}
-                      {isTeacher && (
-                        <View style={styles.feedbackSection}>
-                          <Text style={styles.sectionTitle}>{t.teacherRecommendations}</Text>
-                          <TextInput
-                            style={styles.feedbackInput}
-                            value={problem.teacher_recommendations}
-                            onChangeText={(text) => updateProblem(problem.id, 'teacher_recommendations', text)}
-                            placeholder={t.enterInternalNotes}
-                            placeholderTextColor="#9ca3af"
-                            multiline
-                          />
-                        </View>
-                      )}
 
                       {/* Errors Section */}
                       {problem.errors.length > 0 && (
@@ -708,7 +708,7 @@ const EvaluationScreen = ({ navigation, route }) => {
                               <View style={styles.errorHeader}>
                                 <Text style={styles.errorType}>{error.type}</Text>
                                 {isTeacher && (
-                                  <TouchableOpacity 
+                                  <TouchableOpacity
                                     style={styles.removeButton}
                                     onPress={() => removeError(problem.id, error.id)}
                                   >
@@ -716,7 +716,7 @@ const EvaluationScreen = ({ navigation, route }) => {
                                   </TouchableOpacity>
                                 )}
                               </View>
-                              
+
                               {isTeacher ? (
                                 <>
                                   <TextInput
@@ -751,11 +751,9 @@ const EvaluationScreen = ({ navigation, route }) => {
                             </View>
                           ))}
                         </View>
-                      )}
-
-                      {/* Add Error Button (Teacher Only) */}
+                      )}                      {/* Add Error Button (Teacher Only) */}
                       {isTeacher && (
-                        <TouchableOpacity 
+                        <TouchableOpacity
                           style={styles.addErrorButton}
                           onPress={() => addError(problem.id)}
                         >
@@ -769,7 +767,7 @@ const EvaluationScreen = ({ navigation, route }) => {
 
               {/* Submit Button (Teacher Only) */}
               {isTeacher && (
-                <TouchableOpacity 
+                <TouchableOpacity
                   style={styles.submitButton}
                   onPress={handleSaveAndSubmit}
                 >
@@ -790,17 +788,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#f8f9fa',
   },
   rtlContainer: {
-    direction: 'rtl',
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: '#4f46e5',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: '#e5e7eb',
+    writingDirection: 'rtl',
   },
   rtlHeader: {
     flexDirection: 'row-reverse',
@@ -819,12 +807,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginRight: 12,
   },
-  logoutButton: {
-    backgroundColor: '#6366f1',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 4,
-  },
   logoutText: {
     color: '#ffffff',
     fontSize: 14,
@@ -832,9 +814,8 @@ const styles = StyleSheet.create({
   },
   scrollView: {
     flex: 1,
-  },
-  content: {
-    padding: 16,
+  },  content: {
+    padding: Dimensions.get('window').width < 768 ? 12 : 16, // Reduced padding on mobile
   },
   backButton: {
     marginBottom: 16,
@@ -874,11 +855,10 @@ const styles = StyleSheet.create({
   },
   mainContentLarge: {
     flexDirection: 'row',
-  },
-  submissionSection: {
+  },  submissionSection: {
     backgroundColor: '#ffffff',
     borderRadius: 8,
-    padding: 16,
+    padding: Dimensions.get('window').width < 768 ? 12 : 16, // Responsive padding
     marginBottom: 16,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
@@ -890,24 +870,23 @@ const styles = StyleSheet.create({
     flex: 1,
     marginBottom: 0,
     marginRight: 12,
-  },
-  submissionInfo: {
-    flexDirection: 'row',
+  },  submissionInfo: {
+    flexDirection: Dimensions.get('window').width < 768 ? 'column' : 'row', // Stack on mobile
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    alignItems: Dimensions.get('window').width < 768 ? 'stretch' : 'flex-start',
     marginBottom: 16,
-    flexWrap: 'wrap',
+    gap: Dimensions.get('window').width < 768 ? 12 : 0, // Add gap on mobile
   },
   submissionMeta: {
     flex: 1,
     minWidth: 200,
-  },
-  downloadButton: {
+  },  downloadButton: {
     backgroundColor: '#4f46e5',
     paddingHorizontal: 16,
-    paddingVertical: 8,
+    paddingVertical: Dimensions.get('window').width < 768 ? 12 : 8, // Larger touch target on mobile
     borderRadius: 6,
-    marginLeft: 12,
+    marginLeft: Dimensions.get('window').width < 768 ? 0 : 12, // Remove left margin on mobile
+    minHeight: Dimensions.get('window').width < 768 ? 44 : 'auto', // Minimum touch target
   },
   downloadButtonText: {
     color: '#ffffff',
@@ -1038,11 +1017,10 @@ const styles = StyleSheet.create({
     gap: 12,
     flexWrap: 'wrap',
     justifyContent: 'center',
-  },
-  evaluationPanel: {
+  },  evaluationPanel: {
     backgroundColor: '#ffffff',
     borderRadius: 8,
-    padding: 16,
+    padding: Dimensions.get('window').width < 768 ? 12 : 16, // Responsive padding
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -1144,56 +1122,68 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginRight: 8,
-  },
-  gradeInput: {
+  },  gradeInput: {
     borderWidth: 1,
     borderColor: '#d1d5db',
     borderRadius: 6,
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: Dimensions.get('window').width < 768 ? 12 : 8, // Larger touch target on mobile
     fontSize: 16,
     backgroundColor: '#ffffff',
     minWidth: 80,
     textAlign: 'center',
-  },
-  gradeInputSmall: {
+    minHeight: Dimensions.get('window').width < 768 ? 44 : 'auto', // Minimum touch target
+  },  gradeInputSmall: {
     borderWidth: 1,
     borderColor: '#d1d5db',
     borderRadius: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingHorizontal: Dimensions.get('window').width < 768 ? 12 : 8, // More padding on mobile
+    paddingVertical: Dimensions.get('window').width < 768 ? 8 : 4, // More padding on mobile
     fontSize: 14,
     backgroundColor: '#ffffff',
-    minWidth: 60,
+    minWidth: Dimensions.get('window').width < 768 ? 80 : 60, // Wider on mobile
     textAlign: 'center',
     marginRight: 4,
-  },
-  saveButton: {
+    minHeight: Dimensions.get('window').width < 768 ? 40 : 'auto', // Minimum touch target
+  },  saveButton: {
     backgroundColor: '#10b981',
     borderRadius: 6,
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: Dimensions.get('window').width < 768 ? 12 : 8, // Larger on mobile
     marginLeft: 4,
-  },
-  saveButtonSmall: {
+    minHeight: Dimensions.get('window').width < 768 ? 44 : 'auto', // Minimum touch target
+    minWidth: Dimensions.get('window').width < 768 ? 44 : 'auto',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },  saveButtonSmall: {
     backgroundColor: '#10b981',
     borderRadius: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingHorizontal: Dimensions.get('window').width < 768 ? 12 : 8, // Larger on mobile
+    paddingVertical: Dimensions.get('window').width < 768 ? 8 : 4, // Larger on mobile
     marginRight: 2,
-  },
-  cancelButton: {
+    minHeight: Dimensions.get('window').width < 768 ? 40 : 'auto', // Minimum touch target
+    minWidth: Dimensions.get('window').width < 768 ? 40 : 'auto',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },  cancelButton: {
     backgroundColor: '#ef4444',
     borderRadius: 6,
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: Dimensions.get('window').width < 768 ? 12 : 8, // Larger on mobile
     marginLeft: 4,
-  },
-  cancelButtonSmall: {
+    minHeight: Dimensions.get('window').width < 768 ? 44 : 'auto', // Minimum touch target
+    minWidth: Dimensions.get('window').width < 768 ? 44 : 'auto',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },  cancelButtonSmall: {
     backgroundColor: '#ef4444',
     borderRadius: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingHorizontal: Dimensions.get('window').width < 768 ? 12 : 8, // Larger on mobile
+    paddingVertical: Dimensions.get('window').width < 768 ? 8 : 4, // Larger on mobile
+    minHeight: Dimensions.get('window').width < 768 ? 40 : 'auto', // Minimum touch target
+    minWidth: Dimensions.get('window').width < 768 ? 40 : 'auto',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   saveButtonText: {
     color: '#ffffff',
@@ -1204,12 +1194,12 @@ const styles = StyleSheet.create({
     color: '#ffffff',
     fontSize: 16,
     fontWeight: 'bold',
-  },
-  editButton: {
+  },  editButton: {
     backgroundColor: '#4f46e5',
     paddingHorizontal: 16,
-    paddingVertical: 8,
+    paddingVertical: Dimensions.get('window').width < 768 ? 12 : 8, // Larger touch target on mobile
     borderRadius: 6,
+    minHeight: Dimensions.get('window').width < 768 ? 44 : 'auto', // Minimum touch target
   },
   editButtonText: {
     color: '#ffffff',
@@ -1229,12 +1219,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#e5e7eb',
     overflow: 'hidden',
-  },
-  problemHeader: {
+  },  problemHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: 12,
+    padding: Dimensions.get('window').width < 768 ? 16 : 12, // More padding on mobile
+    minHeight: Dimensions.get('window').width < 768 ? 56 : 'auto', // Minimum touch target
   },
   problemHeaderLeft: {
     flexDirection: 'row',
@@ -1260,13 +1250,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginRight: 8,
-  },
-  editGradeButton: {
-    marginLeft: 4,
-    padding: 4,
-  },
-  editGradeText: {
-    fontSize: 12,
+  },  editGradeButton: {
+    marginLeft: 8,
+    padding: Dimensions.get('window').width < 768 ? 8 : 4, // Larger touch area on mobile
+    borderRadius: 4,
+    backgroundColor: '#f3f4f6',
+    minWidth: Dimensions.get('window').width < 768 ? 32 : 'auto', // Minimum touch target
+    minHeight: Dimensions.get('window').width < 768 ? 32 : 'auto',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },  editGradeText: {
+    fontSize: Dimensions.get('window').width < 768 ? 16 : 12, // Larger on mobile
     color: '#4f46e5',
   },
   problemScore: {
@@ -1278,9 +1272,8 @@ const styles = StyleSheet.create({
   expandIcon: {
     fontSize: 16,
     color: '#6b7280',
-  },
-  problemContent: {
-    padding: 12,
+  },  problemContent: {
+    padding: Dimensions.get('window').width < 768 ? 16 : 12, // More padding on mobile
     paddingTop: 0,
     borderTopWidth: 1,
     borderTopColor: '#f3f4f6',
@@ -1288,21 +1281,36 @@ const styles = StyleSheet.create({
   feedbackSection: {
     marginBottom: 16,
   },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 6,
+  },
   sectionTitle: {
     fontSize: 13,
     fontWeight: '600',
     color: '#374151',
-    marginBottom: 6,
   },
-  feedbackInput: {
+  editSectionButton: {
+    backgroundColor: '#f3f4f6',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 4,
+  },
+  editSectionButtonText: {
+    fontSize: 12,
+    color: '#4f46e5',
+    fontWeight: '500',
+  },  feedbackInput: {
     borderWidth: 1,
     borderColor: '#d1d5db',
     borderRadius: 6,
-    padding: 8,
+    padding: Dimensions.get('window').width < 768 ? 12 : 8, // More padding on mobile
     fontSize: 13,
     backgroundColor: '#ffffff',
     textAlignVertical: 'top',
-    minHeight: 60,
+    minHeight: Dimensions.get('window').width < 768 ? 80 : 60, // Taller on mobile
   },
   feedbackText: {
     fontSize: 13,
@@ -1386,13 +1394,13 @@ const styles = StyleSheet.create({
     color: '#1d4ed8',
     fontSize: 13,
     fontWeight: '500',
-  },
-  submitButton: {
+  },  submitButton: {
     backgroundColor: '#059669',
-    padding: 16,
+    padding: Dimensions.get('window').width < 768 ? 20 : 16, // More padding on mobile
     borderRadius: 8,
     alignItems: 'center',
     marginTop: 24,
+    minHeight: Dimensions.get('window').width < 768 ? 52 : 'auto', // Larger touch target
   },
   submitButtonText: {
     color: '#ffffff',
